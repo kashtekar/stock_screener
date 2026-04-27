@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Streamlit output
+output/
+
+# OS files
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
