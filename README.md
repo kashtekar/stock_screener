@@ -35,3 +35,8 @@ streamlit run streamlit_screener.py
 - The app supports both US and India markets.
 - The sector ranking is based on the percentage of screened stocks passing the selected criteria.
 - `output/` is used by the app and should not be committed.
+
+## Author and Maintainer
+
+- **Creator:** Kanhaiya Ashtekar
+- **Maintainer:** Kanhaiya Ashtekar
