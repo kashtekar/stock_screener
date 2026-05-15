@@ -1,0 +1,220 @@
+Act as a senior Python architect, quantitative screener designer, and Streamlit refactoring expert.
+
+Goal:
+Refactor and extend my existing screener into a modular, rule-engine-based stock screener with better screening logic, lower hidden coupling, cleaner extensibility, and higher signal quality.
+
+Context:
+This is an extension of my current app, not a greenfield rewrite unless truly necessary. The current base file is `streamlit_screener.py`. I want the new screener to support dynamic combinations of indicators, timeframes, and conditions through a generic architecture instead of scattered hardcoded logic.
+
+Primary objective:
+Design and implement a rule engine architecture that separates:
+1. data retrieval
+2. indicator calculation
+3. condition/state evaluation
+4. event detection
+5. multi-timeframe validation
+6. scoring/ranking
+7. UI configuration
+8. final filtering and result display
+
+Source:
+Use `streamlit_screener.py` as the baseline for:
+- current stock universe support
+- current result table structure and stock detail fields
+- existing app flow and useful behaviors that should be preserved where possible
+
+Functional requirements:
+
+A. Timeframes
+Support one or more selected timeframes:
+- 4h
+- Daily
+- Weekly
+- Monthly
+- Quarterly
+
+B. Indicators and conditions
+1. RSI
+- Inputs:
+  - Length
+  - Source, default = Close
+  - Operator: >= or <=
+  - Threshold value
+- Also make architecture extensible for future RSI variants such as:
+  - RSI > 50 / RSI < 50
+  - RSI rising / RSI falling
+  - RSI cross above / below threshold
+
+2. MACD
+- Standard settings only: 12, 26, 9
+- Support:
+  - bullish signal-line crossover
+  - bearish signal-line crossover
+  - zero-line crossover
+- Exact crossover detection should be event-based, not just current state
+
+3. EMA
+- Support up to 3 user-defined EMA lengths
+- If 2 EMAs are selected, let user define:
+  - EMA1 > EMA2
+  - EMA1 < EMA2
+  - EMA1 crosses above EMA2
+  - EMA1 crosses below EMA2
+- If 3 EMAs are selected, support chain logic:
+  - EMA1 > EMA2 > EMA3
+  - EMA1 < EMA2 < EMA3
+- Design this generically so future EMA relationships can be added without rewriting core logic
+
+4. Bollinger Bands
+- Support:
+  - close >= upper band
+  - close <= basis
+  - close <= lower band
+- Design extensibly so bandwidth / squeeze / expansion can be added later
+
+C. Result logic
+- Table should show only stocks matching the selected criteria
+- Stock detail columns should remain consistent with `streamlit_screener.py`
+- CSV export should be optional
+
+D. Data behavior
+- Time range is only for pull depth
+- Default to maximum available data
+- Keep as configurable option
+
+Architecture requirements:
+
+1. Build a generic rule engine, not a pile of indicator-specific if/else checks.
+2. Distinguish clearly between:
+- state conditions
+  - examples: EMA10 > EMA20, RSI >= 60, close <= lower BB
+- event conditions
+  - examples: MACD bullish crossover, EMA10 crossing above EMA20, price closing above upper BB on current bar
+3. Support grouped logic:
+- mandatory filters
+- optional filters
+- AND / OR groups
+- future support for nested logic
+4. Support multi-timeframe confirmation:
+- allow higher-timeframe trend/context filters
+- allow lower-timeframe trigger/event filters
+5. Add a scoring layer in addition to pass/fail filtering:
+- required rules determine eligibility
+- optional confirmations increase score
+- results can be ranked by score
+6. Avoid hidden coupling between indicator definitions, UI, evaluation, and table output
+7. Centralize indicator metadata and rule definitions so new indicators can be added with minimal changes
+
+Signal quality improvements to include:
+
+1. Liquidity filters
+Add optional filters such as:
+- minimum average volume
+- minimum traded value
+to reduce low-liquidity false positives
+
+2. Trend/regime filters
+Support optional context filters such as:
+- price above long EMA
+- higher timeframe bullish/bearish trend alignment
+- future-ready architecture for market regime filters
+
+3. Signal age
+Allow screening for recent events only, for example:
+- crossover occurred within last N bars
+
+4. Confirmation logic
+Use close-confirmed breakouts/events where relevant instead of intrabar touches only
+
+5. Indicator overlap awareness
+Do not treat all indicators as equal independent votes if they are redundant.
+Design the scoring logic so similar indicators do not overweight the same type of signal.
+
+6. Explain tradeoff modes
+Provide a way to support:
+- early mode = faster but noisier
+- balanced mode = moderate confirmation
+- strict mode = fewer but higher quality setups
+
+What I want from you before coding:
+
+Step 1:
+Analyze likely weaknesses in the current architecture of `streamlit_screener.py`, especially:
+- hidden coupling
+- duplicated evaluation logic
+- indicator-specific branching
+- timeframe-specific repetition
+- UI tightly tied to backend logic
+- result formatting mixed with screening logic
+
+Step 2:
+Propose the target architecture, including:
+- modules/classes/functions
+- data structures
+- rule schema
+- config model
+- flow of data from UI -> rule config -> evaluation -> scoring -> output
+
+Step 3:
+Design a rule schema using Python dataclasses, dictionaries, or similarly clean structures.
+The schema should support:
+- indicator name
+- timeframe
+- condition type
+- operator
+- parameters
+- event/state distinction
+- required/optional flag
+- score weight
+- lookback / signal age
+- group ID or logical grouping
+
+Step 4:
+Explain how you will evaluate:
+- multi-timeframe conditions
+- exact crossovers
+- 2-EMA and 3-EMA relationships
+- grouped logical combinations
+- score-based ranking without breaking pass/fail filtering
+
+Step 5:
+Provide an implementation plan showing:
+- what to keep
+- what to refactor
+- what new modules/functions to add
+- minimal-change migration path from current code
+
+Step 6:
+Then provide the refactored code.
+
+Step 7:
+After the code, explain:
+- why this design is better
+- how it improves extensibility
+- how it improves signal quality
+- what assumptions were made
+- what edge cases still need confirmation
+
+Important coding expectations:
+- Prefer configuration-driven design over hardcoded branching
+- Keep indicator calculation separate from rule evaluation
+- Keep event detection separate from state checks
+- Make rules reusable across indicators
+- Do not silently simplify requirements
+- Do not remove existing useful functionality unless necessary
+- If the current code is too coupled for one-step refactor, propose a staged refactor path
+
+Output format:
+A. Requirement understanding
+B. Current architecture risks
+C. Clarifications still needed
+D. Proposed architecture
+E. Rule schema / config model
+F. Evaluation logic
+G. Refactor plan
+H. Code
+I. Why this design is better
+J. Future enhancements
+
+If anything is unclear, ask targeted clarification questions before finalizing code.
+Do not jump straight to code before doing the architecture and rule-engine design.
